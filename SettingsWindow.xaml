@@ -1,0 +1,287 @@
+<Window x:Class="FocusTimer.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Настройки FocusTimer"
+        Width="336"
+        Height="560"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        KeyDown="Window_KeyDown">
+
+    <Window.Resources>
+        <Style x:Key="RowLabelStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FFDCE4F0"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FF8B97AA"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,12,0,6"/>
+        </Style>
+
+        <Style x:Key="ValueBoxStyle" TargetType="TextBox" BasedOn="{StaticResource DarkTextBoxStyle}">
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Padding" Value="4,2"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="5,0"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="10">
+        <Border CornerRadius="16"
+                Background="{StaticResource FlyoutBgBrush}"
+                BorderBrush="#66505D72"
+                BorderThickness="1">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="18" ShadowDepth="5" Direction="270" Opacity="0.52" Color="Black"/>
+            </Border.Effect>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header (draggable) -->
+                <Border Grid.Row="0"
+                        Padding="16,13,12,10"
+                        BorderBrush="#22FFFFFF"
+                        BorderThickness="0,0,0,1"
+                        Background="Transparent"
+                        MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                    <Grid>
+                        <StackPanel Orientation="Vertical">
+                            <TextBlock Text="Настройки таймера"
+                                       Foreground="#FFF4F7FB"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"/>
+                            <TextBlock x:Name="StatsText"
+                                       Text="Сегодня завершено сессий: 0"
+                                       Foreground="#FF8C97A8"
+                                       FontSize="11.5"
+                                       Margin="0,2,0,0"/>
+                        </StackPanel>
+
+                        <Button Width="28" Height="28"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Click="CloseButton_Click"
+                                ToolTip="Закрыть (Esc)"
+                                Cursor="Hand"
+                                Background="Transparent"
+                                BorderThickness="0">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="Bd" Background="Transparent" CornerRadius="7">
+                                        <Path Data="M 4,4 L 12,12 M 12,4 L 4,12"
+                                              Stroke="#FF9DA8B8"
+                                              StrokeThickness="1.6"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#24FFFFFF"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- Scrollable Content -->
+                <ScrollViewer Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Padding="16,6,16,12">
+                    <StackPanel>
+
+                        <!-- Quick phase actions -->
+                        <TextBlock Text="БЫСТРОЕ УПРАВЛЕНИЕ" Style="{StaticResource SectionTitleStyle}" Margin="0,6,0,6"/>
+                        <UniformGrid Columns="3" Margin="0,0,0,4">
+                            <Button Content="Фокус" Style="{StaticResource ChipButtonStyle}" Margin="0,0,4,0" Click="SwitchToFocus_Click"/>
+                            <Button Content="Перерыв" Style="{StaticResource ChipButtonStyle}" Margin="2,0,2,0" Click="SwitchToBreak_Click"/>
+                            <Button Content="Сбросить" Style="{StaticResource ChipButtonStyle}" Margin="4,0,0,0" Click="ResetTimer_Click"/>
+                        </UniformGrid>
+
+                        <!-- Presets -->
+                        <TextBlock Text="ПРЕСЕТЫ (РАБОТА / ОТДЫХ)" Style="{StaticResource SectionTitleStyle}"/>
+                        <UniformGrid x:Name="PresetsGrid" Columns="5">
+                            <Button Content="25/5" Tag="25:5" Style="{StaticResource ChipButtonStyle}" Padding="4,5" Margin="0,0,3,0" Click="Preset_Click"/>
+                            <Button Content="30/5" Tag="30:5" Style="{StaticResource ChipButtonStyle}" Padding="4,5" Margin="2,0,2,0" Click="Preset_Click"/>
+                            <Button Content="45/10" Tag="45:10" Style="{StaticResource ChipButtonStyle}" Padding="4,5" Margin="2,0,2,0" Click="Preset_Click"/>
+                            <Button Content="50/10" Tag="50:10" Style="{StaticResource ChipButtonStyle}" Padding="4,5" Margin="2,0,2,0" Click="Preset_Click"/>
+                            <Button Content="60/15" Tag="60:15" Style="{StaticResource ChipButtonStyle}" Padding="4,5" Margin="3,0,0,0" Click="Preset_Click"/>
+                        </UniformGrid>
+
+                        <!-- Intervals -->
+                        <TextBlock Text="ИНТЕРВАЛЫ (МИНУТЫ)" Style="{StaticResource SectionTitleStyle}"/>
+                        <Border Background="#FF242B36" CornerRadius="11" Padding="12,10" BorderBrush="#334B576A" BorderThickness="1">
+                            <StackPanel>
+                                <!-- Focus minutes -->
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock Text="Работа (фокус)" Style="{StaticResource RowLabelStyle}"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button Content="−" Style="{StaticResource StepperButtonStyle}" Click="FocusMinus_Click"/>
+                                        <TextBox x:Name="FocusMinutesBox" Style="{StaticResource ValueBoxStyle}" LostFocus="NumericBox_LostFocus" KeyDown="NumericBox_KeyDown"/>
+                                        <Button Content="+" Style="{StaticResource StepperButtonStyle}" Click="FocusPlus_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Break minutes -->
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock Text="Отдых (перерыв)" Style="{StaticResource RowLabelStyle}"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button Content="−" Style="{StaticResource StepperButtonStyle}" Click="BreakMinus_Click"/>
+                                        <TextBox x:Name="BreakMinutesBox" Style="{StaticResource ValueBoxStyle}" LostFocus="NumericBox_LostFocus" KeyDown="NumericBox_KeyDown"/>
+                                        <Button Content="+" Style="{StaticResource StepperButtonStyle}" Click="BreakPlus_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Long break toggle -->
+                                <Grid Margin="0,2,0,0">
+                                    <TextBlock Text="Длинный перерыв" Style="{StaticResource RowLabelStyle}"/>
+                                    <CheckBox x:Name="LongBreakCheck" Style="{StaticResource ToggleSwitchStyle}" HorizontalAlignment="Right" Checked="SettingToggle_Changed" Unchecked="SettingToggle_Changed"/>
+                                </Grid>
+
+                                <!-- Long break sub-options -->
+                                <StackPanel x:Name="LongBreakPanel" Margin="0,8,0,0" Visibility="Collapsed">
+                                    <Grid Margin="0,0,0,6">
+                                        <TextBlock Text="Длительность (мин)" Style="{StaticResource RowLabelStyle}" Foreground="#FFA6B0C0"/>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button Content="−" Style="{StaticResource StepperButtonStyle}" Click="LongBreakMinus_Click"/>
+                                            <TextBox x:Name="LongBreakMinutesBox" Style="{StaticResource ValueBoxStyle}" LostFocus="NumericBox_LostFocus" KeyDown="NumericBox_KeyDown"/>
+                                            <Button Content="+" Style="{StaticResource StepperButtonStyle}" Click="LongBreakPlus_Click"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid>
+                                        <TextBlock Text="После циклов работы" Style="{StaticResource RowLabelStyle}" Foreground="#FFA6B0C0"/>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button Content="−" Style="{StaticResource StepperButtonStyle}" Click="CyclesMinus_Click"/>
+                                            <TextBox x:Name="CyclesBox" Style="{StaticResource ValueBoxStyle}" LostFocus="NumericBox_LostFocus" KeyDown="NumericBox_KeyDown"/>
+                                            <Button Content="+" Style="{StaticResource StepperButtonStyle}" Click="CyclesPlus_Click"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Current Task -->
+                        <TextBlock Text="ПОДПИСЬ ЗАДАЧИ" Style="{StaticResource SectionTitleStyle}"/>
+                        <TextBox x:Name="TaskNameBox"
+                                 Style="{StaticResource DarkTextBoxStyle}"
+                                 MaxLength="60"
+                                 TextChanged="TaskNameBox_TextChanged"/>
+
+                        <!-- Automation & Notifications -->
+                        <TextBlock Text="ПОВЕДЕНИЕ И УВЕДОМЛЕНИЯ" Style="{StaticResource SectionTitleStyle}"/>
+                        <Border Background="#FF242B36" CornerRadius="11" Padding="12,10" BorderBrush="#334B576A" BorderThickness="1">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,9">
+                                    <TextBlock Text="Автостарт перерыва" Style="{StaticResource RowLabelStyle}"/>
+                                    <CheckBox x:Name="AutoBreakCheck" Style="{StaticResource ToggleSwitchStyle}" HorizontalAlignment="Right" Checked="SettingToggle_Changed" Unchecked="SettingToggle_Changed"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,9">
+                                    <TextBlock Text="Автостарт работы" Style="{StaticResource RowLabelStyle}"/>
+                                    <CheckBox x:Name="AutoFocusCheck" Style="{StaticResource ToggleSwitchStyle}" HorizontalAlignment="Right" Checked="SettingToggle_Changed" Unchecked="SettingToggle_Changed"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,9">
+                                    <TextBlock Text="Окно напоминания" Style="{StaticResource RowLabelStyle}"/>
+                                    <CheckBox x:Name="PopupAlertCheck" Style="{StaticResource ToggleSwitchStyle}" HorizontalAlignment="Right" Checked="SettingToggle_Changed" Unchecked="SettingToggle_Changed"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,6">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Звук сигнала" Style="{StaticResource RowLabelStyle}"/>
+                                        <Button Content="Тест"
+                                                Style="{StaticResource ChipButtonStyle}"
+                                                Padding="7,2"
+                                                FontSize="11"
+                                                Margin="8,0,0,0"
+                                                Click="TestSound_Click"/>
+                                    </StackPanel>
+                                    <CheckBox x:Name="SoundCheck" Style="{StaticResource ToggleSwitchStyle}" HorizontalAlignment="Right" Checked="SettingToggle_Changed" Unchecked="SettingToggle_Changed"/>
+                                </Grid>
+
+                                <Grid x:Name="VolumeRow" Margin="0,2,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="34"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Громкость" Foreground="#FF95A0B0" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <Slider Grid.Column="1" x:Name="VolumeSlider" Minimum="10" Maximum="100" VerticalAlignment="Center" ValueChanged="VolumeSlider_ValueChanged"/>
+                                    <TextBlock Grid.Column="2" x:Name="VolumePercentText" Text="70%" Foreground="#FF95A0B0" FontSize="11.5" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Appearance & System -->
+                        <TextBlock Text="ВИДЖЕТ И СИСТЕМА" Style="{StaticResource SectionTitleStyle}"/>
+                        <Border Background="#FF242B36" CornerRadius="11" Padding="12,10" BorderBrush="#334B576A" BorderThickness="1">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,9">
+                                    <TextBlock Text="Поверх всех окон" Style="{StaticResource RowLabelStyle}"/>
+                                    <CheckBox x:Name="TopmostCheck" Style="{StaticResource ToggleSwitchStyle}" HorizontalAlignment="Right" Checked="SettingToggle_Changed" Unchecked="SettingToggle_Changed"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,9">
+                                    <TextBlock Text="Не включать заставку" Style="{StaticResource RowLabelStyle}"/>
+                                    <CheckBox x:Name="PreventScreensaverCheck" Style="{StaticResource ToggleSwitchStyle}" HorizontalAlignment="Right" Checked="SettingToggle_Changed" Unchecked="SettingToggle_Changed"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,9">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="38"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Прозрачность" Style="{StaticResource RowLabelStyle}" Margin="0,0,10,0"/>
+                                    <Slider Grid.Column="1" x:Name="OpacitySlider" Minimum="55" Maximum="100" VerticalAlignment="Center" ValueChanged="OpacitySlider_ValueChanged"/>
+                                    <TextBlock Grid.Column="2" x:Name="OpacityPercentText" Text="96%" Foreground="#FF95A0B0" FontSize="11.5" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <Grid>
+                                    <TextBlock Text="Автозапуск с Windows" Style="{StaticResource RowLabelStyle}"/>
+                                    <CheckBox x:Name="StartupCheck" Style="{StaticResource ToggleSwitchStyle}" HorizontalAlignment="Right" Checked="StartupCheck_Changed" Unchecked="StartupCheck_Changed"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Footer -->
+                <Border Grid.Row="2"
+                        Padding="16,10"
+                        BorderBrush="#22FFFFFF"
+                        BorderThickness="0,1,0,0">
+                    <Grid>
+                        <TextBlock Text="Перетаскивайте виджет мышкой"
+                                   Foreground="#FF7E8A9C"
+                                   FontSize="11"
+                                   VerticalAlignment="Center"/>
+                        <Button Content="Готово"
+                                Style="{StaticResource AccentButtonStyle}"
+                                HorizontalAlignment="Right"
+                                Click="CloseButton_Click"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
