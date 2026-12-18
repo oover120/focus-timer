@@ -73,7 +73,9 @@
             <MenuItem Header="Сбросить таймер" Style="{StaticResource DarkMenuItemStyle}" Click="ResetButton_Click"/>
             <MenuItem Header="+5 минут" Style="{StaticResource DarkMenuItemStyle}" Click="CtxAddFive_Click"/>
             <Separator Style="{StaticResource DarkSeparatorStyle}"/>
+            <MenuItem Header="Статистика по дням…" Style="{StaticResource DarkMenuItemStyle}" Click="OpenStats_Click"/>
             <MenuItem Header="Настройки…" Style="{StaticResource DarkMenuItemStyle}" Click="OpenSettings_Click"/>
+            <MenuItem x:Name="CtxDodgeCursor" Header="Убегать от курсора" IsCheckable="True" Style="{StaticResource DarkMenuItemStyle}" Click="CtxDodgeCursor_Click"/>
             <MenuItem Header="Вернуть в угол экрана" Style="{StaticResource DarkMenuItemStyle}" Click="CtxResetPosition_Click"/>
             <MenuItem Header="Скрыть в трей" Style="{StaticResource DarkMenuItemStyle}" Click="CtxHideToTray_Click"/>
             <Separator Style="{StaticResource DarkSeparatorStyle}"/>

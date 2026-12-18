@@ -22,6 +22,7 @@ public sealed class TimerSettings
     public bool ShowPopupAlert { get; set; } = true;
 
     public bool AlwaysOnTop { get; set; } = true;
+    public bool DodgeCursor { get; set; } = true;
     public bool PreventScreensaver { get; set; } = true;
     public double Opacity { get; set; } = 0.96; // 0.50..1.00
     public bool RunAtStartup { get; set; } = false;

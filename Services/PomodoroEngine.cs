@@ -21,13 +21,16 @@ public sealed class PomodoroEngine
 {
     private readonly DispatcherTimer _timer;
     private readonly TimerSettings _settings;
+    private readonly DailyStatsService _stats;
 
     private DateTime _lastTickUtc;
     private double _remainingSeconds;
     private double _totalSeconds;
+    private bool _currentPhaseManuallyStarted;
 
     public TimerPhase CurrentPhase { get; private set; } = TimerPhase.Focus;
     public bool IsRunning { get; private set; }
+    public bool IsManuallyStarted => _currentPhaseManuallyStarted;
     public int CompletedFocusCycles { get; private set; }
 
     public TimeSpan Remaining => TimeSpan.FromSeconds(Math.Ceiling(Math.Max(0, _remainingSeconds)));
@@ -59,9 +62,10 @@ public sealed class PomodoroEngine
     public event EventHandler? StateChanged;
     public event EventHandler<PhaseCompletedEventArgs>? PhaseCompleted;
 
-    public PomodoroEngine(TimerSettings settings)
+    public PomodoroEngine(TimerSettings settings, DailyStatsService stats)
     {
         _settings = settings;
+        _stats = stats;
         _timer = new DispatcherTimer(DispatcherPriority.Render)
         {
             Interval = TimeSpan.FromMilliseconds(100)
@@ -75,10 +79,10 @@ public sealed class PomodoroEngine
         if (IsRunning)
             Pause();
         else
-            Start();
+            Start(isManual: true);
     }
 
-    public void Start()
+    public void Start(bool isManual = true)
     {
         if (IsRunning) return;
         if (_remainingSeconds <= 0)
@@ -86,6 +90,7 @@ public sealed class PomodoroEngine
             ResetCurrentPhase(keepRunning: false);
         }
 
+        _currentPhaseManuallyStarted = isManual;
         _lastTickUtc = DateTime.UtcNow;
         IsRunning = true;
         _timer.Start();
@@ -97,6 +102,7 @@ public sealed class PomodoroEngine
         if (!IsRunning) return;
         IsRunning = false;
         _timer.Stop();
+        _stats.Flush();
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -178,7 +184,13 @@ public sealed class PomodoroEngine
         _lastTickUtc = now;
 
         // Guard against system sleep jumps bigger than remaining time
-        _remainingSeconds -= Math.Max(0, delta);
+        double clampedDelta = Math.Min(Math.Max(0, delta), _remainingSeconds);
+        if (_currentPhaseManuallyStarted && clampedDelta > 0)
+        {
+            _stats.AddElapsed(CurrentPhase, clampedDelta);
+        }
+
+        _remainingSeconds -= clampedDelta;
 
         if (_remainingSeconds <= 0)
         {
@@ -192,6 +204,7 @@ public sealed class PomodoroEngine
 
     private void CompleteCurrentPhase()
     {
+        _stats.Flush();
         TimerPhase finished = CurrentPhase;
         if (finished == TimerPhase.Focus)
         {
@@ -237,6 +250,7 @@ public sealed class PomodoroEngine
         CurrentPhase = phase;
         _totalSeconds = GetDurationSeconds(phase);
         _remainingSeconds = _totalSeconds;
+        _currentPhaseManuallyStarted = false;
 
         if (autoStart)
         {

@@ -15,13 +15,15 @@ public partial class SettingsWindow : Window
     private readonly TimerSettings _settings;
     private readonly PomodoroEngine _engine;
     private readonly Action<int, int, int> _onApplied;
+    private readonly Action _onOpenStats;
     private bool _isLoading = true;
 
-    public SettingsWindow(TimerSettings settings, PomodoroEngine engine, Action<int, int, int> onApplied)
+    public SettingsWindow(TimerSettings settings, PomodoroEngine engine, Action<int, int, int> onApplied, Action onOpenStats)
     {
         _settings = settings;
         _engine = engine;
         _onApplied = onApplied;
+        _onOpenStats = onOpenStats;
 
         InitializeComponent();
         LoadFields();
@@ -56,6 +58,7 @@ public partial class SettingsWindow : Window
         VolumeRow.Visibility = _settings.SoundEnabled ? Visibility.Visible : Visibility.Collapsed;
 
         TopmostCheck.IsChecked = _settings.AlwaysOnTop;
+        DodgeCursorCheck.IsChecked = _settings.DodgeCursor;
         PreventScreensaverCheck.IsChecked = _settings.PreventScreensaver;
         int opacityPct = (int)Math.Round(_settings.Opacity * 100);
         OpacitySlider.Value = opacityPct;
@@ -115,6 +118,8 @@ public partial class SettingsWindow : Window
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void OpenStatsButton_Click(object sender, RoutedEventArgs e) => _onOpenStats();
 
     private void SwitchToFocus_Click(object sender, RoutedEventArgs e) => _engine.SwitchToPhase(TimerPhase.Focus, startImmediately: false);
     private void SwitchToBreak_Click(object sender, RoutedEventArgs e) => _engine.SwitchToPhase(TimerPhase.ShortBreak, startImmediately: false);
@@ -225,6 +230,7 @@ public partial class SettingsWindow : Window
             _settings.ShowPopupAlert = PopupAlertCheck.IsChecked == true;
             _settings.SoundEnabled = SoundCheck.IsChecked == true;
             _settings.AlwaysOnTop = TopmostCheck.IsChecked == true;
+            _settings.DodgeCursor = DodgeCursorCheck.IsChecked == true;
             _settings.PreventScreensaver = PreventScreensaverCheck.IsChecked == true;
         });
 

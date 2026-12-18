@@ -1,0 +1,191 @@
+<Window x:Class="FocusTimer.StatsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Статистика по дням"
+        Width="380"
+        Height="490"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        KeyDown="Window_KeyDown">
+
+    <Grid Margin="10">
+        <Border CornerRadius="16"
+                Background="{StaticResource FlyoutBgBrush}"
+                BorderBrush="#66505D72"
+                BorderThickness="1">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="18" ShadowDepth="5" Direction="270" Opacity="0.52" Color="Black"/>
+            </Border.Effect>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header -->
+                <Border Grid.Row="0"
+                        Padding="16,13,12,10"
+                        BorderBrush="#22FFFFFF"
+                        BorderThickness="0,0,0,1"
+                        Background="Transparent"
+                        MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Text="Статистика по дням"
+                                       Foreground="#FFF4F7FB"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"/>
+                            <TextBlock Text="Только вручную запущенные работа и перерывы"
+                                       Foreground="#FF8C97A8"
+                                       FontSize="11.5"
+                                       Margin="0,2,0,0"/>
+                        </StackPanel>
+
+                        <Button Width="28" Height="28"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Click="CloseButton_Click"
+                                ToolTip="Закрыть (Esc)"
+                                Cursor="Hand"
+                                Background="Transparent"
+                                BorderThickness="0">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="Bd" Background="Transparent" CornerRadius="7">
+                                        <Path Data="M 4,4 L 12,12 M 12,4 L 4,12"
+                                              Stroke="#FF9DA8B8"
+                                              StrokeThickness="1.6"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#24FFFFFF"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- Today Summary Cards -->
+                <Grid Grid.Row="1" Margin="16,12,16,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Background="#FF242B36" CornerRadius="11" Padding="12,10" BorderBrush="#4478D4E2" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="СЕГОДНЯ РАБОТА" Foreground="#FF8C97A8" FontSize="10.5" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="TodayFocusText" Text="0 мин" Foreground="#FF78D4E2" FontSize="20" FontWeight="Bold" Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="2" Background="#FF242B36" CornerRadius="11" Padding="12,10" BorderBrush="#4463DFAC" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="СЕГОДНЯ ОТДЫХ" Foreground="#FF8C97A8" FontSize="10.5" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="TodayBreakText" Text="0 мин" Foreground="#FF63DFAC" FontSize="20" FontWeight="Bold" Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Daily List -->
+                <Grid Grid.Row="2" Margin="16,4,16,8">
+                    <TextBlock x:Name="EmptyStateText"
+                               Text="Пока нет записей.&#x0a;Нажмите Старт на виджете, чтобы начать учёт."
+                               Foreground="#FF7E8A9C"
+                               FontSize="13"
+                               TextAlignment="Center"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Visibility="Collapsed"/>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl x:Name="DaysList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#FF242B36"
+                                            BorderBrush="#334B576A"
+                                            BorderThickness="1"
+                                            CornerRadius="10"
+                                            Padding="12,9"
+                                            Margin="0,0,0,7">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+
+                                            <Grid Grid.Row="0">
+                                                <TextBlock Text="{Binding DateLabel}"
+                                                           Foreground="#FFF0F4FA"
+                                                           FontSize="13"
+                                                           FontWeight="SemiBold"
+                                                           VerticalAlignment="Center"/>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                    <Ellipse Width="7" Height="7" Fill="#FF78D4E2" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding FocusLabel}"
+                                                               Foreground="#FFDCE6F2"
+                                                               FontSize="12.5"
+                                                               FontWeight="SemiBold"
+                                                               Margin="0,0,12,0"/>
+                                                    <Ellipse Width="7" Height="7" Fill="#FF63DFAC" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding BreakLabel}"
+                                                               Foreground="#FFDCE6F2"
+                                                               FontSize="12.5"
+                                                               FontWeight="SemiBold"/>
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <!-- Visual ratio bar -->
+                                            <Grid Grid.Row="1" Height="5" Margin="0,7,0,0">
+                                                <Border Background="#FF333C4B" CornerRadius="2.5"/>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="{Binding FocusRatio}"/>
+                                                        <ColumnDefinition Width="{Binding BreakRatio}"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Grid.Column="0" Background="#FF78D4E2" CornerRadius="2.5,0,0,2.5" Margin="0,0,1,0"/>
+                                                    <Border Grid.Column="1" Background="#FF63DFAC" CornerRadius="0,2.5,2.5,0" Margin="1,0,0,0"/>
+                                                </Grid>
+                                            </Grid>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- Footer -->
+                <Border Grid.Row="3"
+                        Padding="16,10"
+                        BorderBrush="#22FFFFFF"
+                        BorderThickness="0,1,0,0">
+                    <Grid>
+                        <Button Content="Очистить"
+                                Style="{StaticResource ChipButtonStyle}"
+                                HorizontalAlignment="Left"
+                                Click="ClearButton_Click"/>
+                        <Button Content="Закрыть"
+                                Style="{StaticResource AccentButtonStyle}"
+                                HorizontalAlignment="Right"
+                                Click="CloseButton_Click"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

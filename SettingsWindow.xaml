@@ -241,6 +241,18 @@
                                 </Grid>
 
                                 <Grid Margin="0,0,0,9">
+                                    <StackPanel VerticalAlignment="Center" Margin="0,0,52,0">
+                                        <TextBlock Text="Убегать от курсора" Style="{StaticResource RowLabelStyle}"/>
+                                        <TextBlock Text="Заход снизу, с края, вдогонку или Ctrl — чтобы нажать"
+                                                   Foreground="#FF8490A2"
+                                                   FontSize="10.5"
+                                                   Margin="0,1,0,0"
+                                                   TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <CheckBox x:Name="DodgeCursorCheck" Style="{StaticResource ToggleSwitchStyle}" HorizontalAlignment="Right" VerticalAlignment="Center" Checked="SettingToggle_Changed" Unchecked="SettingToggle_Changed"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,9">
                                     <TextBlock Text="Не включать заставку" Style="{StaticResource RowLabelStyle}"/>
                                     <CheckBox x:Name="PreventScreensaverCheck" Style="{StaticResource ToggleSwitchStyle}" HorizontalAlignment="Right" Checked="SettingToggle_Changed" Unchecked="SettingToggle_Changed"/>
                                 </Grid>
@@ -271,10 +283,10 @@
                         BorderBrush="#22FFFFFF"
                         BorderThickness="0,1,0,0">
                     <Grid>
-                        <TextBlock Text="Перетаскивайте виджет мышкой"
-                                   Foreground="#FF7E8A9C"
-                                   FontSize="11"
-                                   VerticalAlignment="Center"/>
+                        <Button Content="Статистика по дням"
+                                Style="{StaticResource ChipButtonStyle}"
+                                HorizontalAlignment="Left"
+                                Click="OpenStatsButton_Click"/>
                         <Button Content="Готово"
                                 Style="{StaticResource AccentButtonStyle}"
                                 HorizontalAlignment="Right"
